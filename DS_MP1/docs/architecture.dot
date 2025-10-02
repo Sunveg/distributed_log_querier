@@ -1,0 +1,38 @@
+digraph DistributedGrep {
+  rankdir=LR;
+  fontsize=12;
+
+  node [shape=box, style="rounded,filled", fillcolor=white];
+  edge [fontsize=11];
+
+  subgraph cluster_workers {
+    label="Workers";
+    color=lightgrey;
+    style=rounded;
+
+    w1 [label="Worker vm1\n:6001\nlogdir=./logs\nfile=vm1.log"];
+    w2 [label="Worker vm2\n:6002\nlogdir=./logs\nfile=vm2.log"];
+    w3 [label="Worker vm3\n:6003\nlogdir=./logs\nfile=vm3.log"];
+  }
+
+  coord [label="Coordinator\n- reads cluster.properties\n- fan-out gRPC Search\n- aggregate lines/counts", fillcolor="#e8f0fe"];
+
+  coord -> w1 [label="gRPC Search\n<grep options>"];
+  coord -> w2 [label="gRPC Search\n<grep options>"];
+  coord -> w3 [label="gRPC Search\n<grep options>"];
+
+  w1 -> coord [label="stream: lines / count"];
+  w2 -> coord [label="stream: lines / count"];
+  w3 -> coord [label="stream: lines / count"];
+
+  l1 [shape=folder, label="logs/vm1.log", fillcolor="#fff7e6"];
+  l2 [shape=folder, label="logs/vm2.log", fillcolor="#fff7e6"];
+  l3 [shape=folder, label="logs/vm3.log", fillcolor="#fff7e6"];
+
+  l1 -> w1 [label="grep"];
+  l2 -> w2 [label="grep"];
+  l3 -> w3 [label="grep"];
+}
+
+
+
